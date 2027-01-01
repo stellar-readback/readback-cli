@@ -46,6 +46,12 @@ describe("a network error: exit code 2", () => {
   });
 });
 
+it("version gives exit code 0 and includes the SEP commit", async () => {
+  const run = await readback("--version");
+  expect(run.code).toBe(0);
+  expect(run.stdout.trim()).toMatch(/^0\.1\.0 \(SEP (?:[0-9a-f]+|unknown)\)$/);
+});
+
 it("help gives exit code 0 and names the three commands", async () => {
   const run = await readback("--help");
   expect(run.code).toBe(0);
