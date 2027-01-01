@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import packageJson from "../package.json" with { type: "json" };
 import { ReadbackError } from "stellar-readback";
 import { readArguments } from "./arguments.ts";
 import { check } from "./check.ts";
@@ -18,6 +19,7 @@ Commands
       --offline           Use no network. Check only the format of each file
       --annotations       Print GitHub Actions error annotations beside each file
       --json              Print a report for other tools
+  readback --version                           Print the CLI version and SEP commit
   readback show <transaction>                   Show what a transaction does
       <transaction> is base64 XDR. Use - or a pipe to read it from standard input
       --hash              <transaction> is the hash of a recent transaction. The RPC server gets it
@@ -52,6 +54,10 @@ function refuseSecrets(args: readonly string[]): void {
 async function run(args: string[]): Promise<number> {
   refuseSecrets(args);
   const [command, ...rest] = args;
+  if (command === "--version" || command === "-v") {
+    out(`${packageJson.version} (SEP ${process.env.SEP_COMMIT ?? "unknown"})`);
+    return 0;
+  }
   if (command === "--help" || command === "-h" || command === "help" || rest.includes("--help")) {
     out(HELP);
     return 0;
