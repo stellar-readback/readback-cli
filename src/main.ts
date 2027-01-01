@@ -7,6 +7,7 @@ import { readInput } from "./input.ts";
 import { hasRecoveryWords, hasSecretKey } from "./secrets.ts";
 import { show } from "./show.ts";
 import { clean, note, out, UsageError } from "./text.ts";
+import packageJson from "../package.json" with { type: "json" };
 
 const HELP = `Readback shows what a Stellar contract call does, in clear text.
 
@@ -54,6 +55,10 @@ async function run(args: string[]): Promise<number> {
   const [command, ...rest] = args;
   if (command === "--help" || command === "-h" || command === "help" || rest.includes("--help")) {
     out(HELP);
+    return 0;
+  }
+  if (command === "--version" || command === "-v" || command === "version") {
+    out(`${packageJson.version} (${process.env.SEP_COMMIT ?? "SEP_COMMIT unavailable"})`);
     return 0;
   }
   switch (command) {
