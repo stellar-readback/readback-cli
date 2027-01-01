@@ -1,5 +1,5 @@
 // PRD R20: readback init
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { folder, readback, sha256, tokenWasm } from "../helpers/cli.ts";
@@ -43,6 +43,17 @@ it("with no --out, prints the draft and writes no file", async () => {
   expect(run.code).toBe(0);
   expect(JSON.parse(run.stdout)).toMatchObject({ version: 1 }); // the notice about auth goes to the standard error
   expect(existsSync(join(dir, "draft.json"))).toBe(false);
+});
+
+it("writes a hash-named draft inside an existing --out folder", async () => {
+  const dir = folder({ "token.wasm": tokenWasm() });
+  const out = join(dir, "drafts");
+  mkdirSync(out);
+  const name = join(out, `${sha256(tokenWasm())}.json`);
+  const run = await readback("init", "--wasm", join(dir, "token.wasm"), "--out", out);
+  expect(run.code).toBe(0);
+  expect(run.stdout).toContain(name);
+  expect(existsSync(name)).toBe(true);
 });
 
 it("a Wasm with no contract interface is an error", async () => {
