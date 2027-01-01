@@ -90,10 +90,10 @@ export function formatOperation(op: ExplainedOperation, msg: ShowMessages): Oper
             lines.push({ label: msg.inflationDest, value: change.account });
             break;
           case "clearFlags":
-            lines.push({ label: msg.clearFlags, value: change.flags.join(", ") });
+            lines.push({ label: msg.clearFlags, value: change.flags.map((flag) => `${msg.flags[flag]} (${flag})`).join(", ") });
             break;
           case "setFlags":
-            lines.push({ label: msg.setFlags, value: change.flags.join(", ") });
+            lines.push({ label: msg.setFlags, value: change.flags.map((flag) => `${msg.flags[flag]} (${flag})`).join(", ") });
             break;
           case "masterWeight":
             lines.push({ label: msg.masterWeight, value: String(change.weight) });
