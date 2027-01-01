@@ -53,6 +53,13 @@ it("help gives exit code 0 and names the three commands", async () => {
   expect(run.stdout).not.toMatch(/\bsafe\b|\btrusted\b|verified contract/i);
 });
 
+it("version gives exit code 0 and prints the package and standard versions", async () => {
+  const run = await readback("--version");
+  expect(run.code).toBe(0);
+  expect(run.stdout).toContain("readback 0.1.0");
+  expect(run.stdout).toContain("draft standard commit: 19e64bc5f3f48b5ee204181e1745c24640f58653");
+});
+
 it("action.yml runs check", () => {
   const action = readFileSync(join(ROOT, "action.yml"), "utf8");
   expect(action).toMatch(/^runs:/m);

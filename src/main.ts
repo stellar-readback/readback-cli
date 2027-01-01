@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import { ReadbackError } from "stellar-readback";
+import { ReadbackError, SEP_COMMIT } from "stellar-readback";
+import { createRequire } from "node:module";
 import { readArguments } from "./arguments.ts";
 import { check } from "./check.ts";
 import { init } from "./init.ts";
@@ -8,11 +9,13 @@ import { hasRecoveryWords, hasSecretKey } from "./secrets.ts";
 import { show } from "./show.ts";
 import { clean, note, out, UsageError } from "./text.ts";
 
+const packageJson = createRequire(import.meta.url)("../package.json") as { version: string };
+
 const HELP = `Readback shows what a Stellar contract call does, in clear text.
 
 Commands
-  readback init --contract <id> [--out file]    Make a draft label file from a contract
-  readback init --wasm <file> [--out file]      Make a draft label file from a Wasm file
+  readback init --contract <id> [--out file|folder]  Make a draft label file from a contract
+  readback init --wasm <file> [--out file|folder]    Make a draft label file from a Wasm file
   readback check <files or folders>             Check label files
       --wasm <file>       Compare with the interface in this Wasm file
       --offline           Use no network. Check only the format of each file
@@ -27,6 +30,7 @@ Commands
       --json              Print the view for other tools
 
 Options for all commands
+  --version                  Print the CLI version and the draft standard commit
   --network public|testnet   The default is public
   --rpc-url <url>            Use a different RPC server
 
@@ -52,6 +56,11 @@ function refuseSecrets(args: readonly string[]): void {
 async function run(args: string[]): Promise<number> {
   refuseSecrets(args);
   const [command, ...rest] = args;
+  if (command === "--version" || command === "-v") {
+    out(`readback ${packageJson.version}`);
+    out(`draft standard commit: ${SEP_COMMIT}`);
+    return 0;
+  }
   if (command === "--help" || command === "-h" || command === "help" || rest.includes("--help")) {
     out(HELP);
     return 0;
