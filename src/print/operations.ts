@@ -1,8 +1,13 @@
-import type { ExplainedOperation, Line, TrustLimit } from "stellar-readback";
+import type { AccountFlag, ExplainedOperation, Line, TrustLimit } from "stellar-readback";
 import type { ShowMessages } from "../messages.ts";
 import { formatSigner } from "./conditions.ts";
 import { formatOffer, formatPathPayment } from "./exchange.ts";
 import { accountText, assetText, type OperationText } from "./parts.ts";
+
+/** The plain words of each flag, with the technical name after it, as the web page has them. */
+function flagText(flags: AccountFlag[], msg: ShowMessages): string {
+  return flags.map(flag => `${msg.flags[flag]} (${flag})`).join(", ");
+}
 
 function limitText(limit: TrustLimit, msg: ShowMessages): string {
   switch (limit.kind) {
@@ -90,10 +95,10 @@ export function formatOperation(op: ExplainedOperation, msg: ShowMessages): Oper
             lines.push({ label: msg.inflationDest, value: change.account });
             break;
           case "clearFlags":
-            lines.push({ label: msg.clearFlags, value: change.flags.join(", ") });
+            lines.push({ label: msg.clearFlags, value: flagText(change.flags, msg) });
             break;
           case "setFlags":
-            lines.push({ label: msg.setFlags, value: change.flags.join(", ") });
+            lines.push({ label: msg.setFlags, value: flagText(change.flags, msg) });
             break;
           case "masterWeight":
             lines.push({ label: msg.masterWeight, value: String(change.weight) });

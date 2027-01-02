@@ -86,6 +86,31 @@ describe("classic operations (CLI-13)", () => {
     expect(run.stdout).not.toMatch(/Readback does not explain it/i);
   });
 
+  it("flags are explained in plain words, with the technical name after them", async () => {
+    const op: Json = {
+      source_account: null,
+      body: {
+        set_options: {
+          inflation_dest: null,
+          clear_flags: 4,
+          set_flags: 10,
+          master_weight: null,
+          low_threshold: null,
+          med_threshold: null,
+          high_threshold: null,
+          home_domain: null,
+          signer: null,
+        },
+      },
+    };
+    const run = await readback("show", envelope([op], ALICE), "--rpc-url", NO_SERVER);
+    expect(run.code).toBe(0);
+    expect(run.stdout).toContain("Authorization revocable (auth_revocable)");
+    expect(run.stdout).toContain("Clawback enabled (auth_clawback_enabled)");
+    expect(run.stdout).toContain("Authorization immutable (auth_immutable)");
+    expect(run.stdout).not.toMatch(/Readback does not explain it/i);
+  });
+
   it("a merge shows the account that closes, the account that receives, and a caution", async () => {
     const op: Json = { source_account: null, body: { account_merge: BOB } };
     const run = await readback("show", envelope([op], ALICE), "--rpc-url", NO_SERVER);
